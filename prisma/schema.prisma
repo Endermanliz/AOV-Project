@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Patch {
+  id          String       @id @default(cuid())
+  version     String       @unique
+  title       String
+  releasedAt  DateTime     @default(now())
+  notesUrl    String?
+  balanceLogs BalanceLog[]
+  builds      Build[]
+  createdAt   DateTime     @default(now())
+}
+
+model Hero {
+  id          String       @id @default(cuid())
+  slug        String       @unique
+  name        String
+  title       String
+  roles       String[]
+  lanes       String[]
+  difficulty  Int          @default(5)
+  winRatePct  Float        @default(50.0)
+  pickRatePct Float        @default(5.0)
+  banRatePct  Float        @default(1.0)
+  tier        String       @default("A")
+  imageUrl    String?
+  baseStats   Json
+  skills      HeroSkill[]
+  balanceLogs BalanceLog[]
+  builds      Build[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model HeroSkill {
+  id          String   @id @default(cuid())
+  heroId      String
+  hero        Hero     @relation(fields: [heroId], references: [id], onDelete: Cascade)
+  slot        String   // passive | skill_1 | skill_2 | ultimate
+  name        String
+  cooldown    String
+  manaCost    String
+  description String
+  tags        String[]
+  imageUrl    String?
+
+  @@unique([heroId, slot])
+}
+
+model Item {
+  id         String   @id @default(cuid())
+  slug       String   @unique
+  name       String
+  category   String   // Công | Phép | Thủ | Tốc chạy | Đi rừng | Trợ thủ
+  tier       Int      @default(3)
+  price      Int
+  imageUrl   String?
+  stats      Json
+  passives   String[]
+  buildsFrom String[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Arcana {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  color       String   // Đỏ | Tím | Xanh
+  tier        Int      @default(3)
+  imageUrl    String?
+  stats       Json
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Enchantment {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  realm     String   // Tháp Quang Minh | Vực Hỗn Mang | Thành Khởi Nguyên | Rừng Nguyên Sinh
+  slotLevel Int      // 1 | 2 | 3
+  isMain    Boolean  @default(false)
+  cooldown  String   @default("0s")
+  effect    String
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BalanceLog {
+  id         String   @id @default(cuid())
+  patchId    String
+  patch      Patch    @relation(fields: [patchId], references: [id], onDelete: Cascade)
+  heroId     String?
+  hero       Hero?    @relation(fields: [heroId], references: [id], onDelete: Cascade)
+  changeType String   // buff | nerf | adjust
+  target     String   // e.g. skill_1, base_hp, item:kiem-muramasa
+  summary    String
+  oldValue   String
+  newValue   String
+  createdAt  DateTime @default(now())
+}
+
+model PatchDraft {
+  id          String   @id @default(cuid())
+  patchVersion String
+  sourceTitle String
+  sourceUrl   String   @unique
+  status      String   @default("pending") // pending | approved | rejected
+  changes     Json     // Array of PatchDraftChange
+  rawText     String?
+  createdAt   DateTime @default(now())
+  reviewedAt  DateTime?
+}
+
+model Build {
+  id            String   @id @default(cuid())
+  heroId        String
+  hero          Hero     @relation(fields: [heroId], references: [id], onDelete: Cascade)
+  patchId       String
+  patch         Patch    @relation(fields: [patchId], references: [id], onDelete: Cascade)
+  title         String
+  authorName    String   @default("Cộng đồng")
+  itemSlugs     String[]
+  arcanaSetup   Json
+  enchantments  Json
+  talent        String
+  upvotes       Int      @default(0)
+  createdAt     DateTime @default(now())
+}

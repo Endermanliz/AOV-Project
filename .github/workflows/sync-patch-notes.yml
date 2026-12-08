@@ -1,0 +1,27 @@
+name: Sync Liên Quân Patch Notes
+
+on:
+  schedule:
+    # Chạy tự động lúc 09:00 sáng giờ Việt Nam (02:00 UTC) mỗi ngày
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run AI Patch Note Sync
+        env:
+          APP_BASE_URL: ${{ secrets.APP_BASE_URL }}
+          ADMIN_API_SECRET: ${{ secrets.ADMIN_API_SECRET }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: node scripts/sync-patch-notes.mjs
