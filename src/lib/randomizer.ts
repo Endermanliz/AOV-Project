@@ -305,14 +305,18 @@ function getEligibleMainItems(
   alreadyHasSupportInBuild: boolean,
   alreadyHasJungleInBuild: boolean,
   isMage?: boolean,
-  filterByType?: boolean
+  filterByType?: boolean,
+  forceJungle?: boolean
 ): ItemData[] {
   return allItems.filter((item) => {
     if (isBootItem(item)) return false;
     if (item.tier !== 3) return false;
     if (isJungleItem(item)) {
-      if (spell.slug !== "trung-tri") return false;
+      if (lane !== "ĐI RỪNG") return false;
       if (alreadyHasJungleInBuild) return false;
+      if (forceJungle === false) return false;
+    } else {
+      if (forceJungle === true) return false;
     }
     if (isSupportItem(item)) {
       if (lane !== "TRỢ THỦ") return false;
@@ -443,7 +447,7 @@ export function rollSixItems(
     if (lockedItems?.[slot] && existingItems?.[slot]) {
       const lockedItem = existingItems[slot];
       const invalidSupport = isSupportItem(lockedItem) && lane !== "TRỢ THỦ";
-      const invalidJungle = isJungleItem(lockedItem) && spell.slug !== "trung-tri";
+      const invalidJungle = isJungleItem(lockedItem) && lane !== "ĐI RỪNG";
       if (!invalidSupport && !invalidJungle) {
         picked.push(lockedItem);
         continue;
@@ -453,6 +457,16 @@ export function rollSixItems(
     const hasSupport = picked.some(isSupportItem);
     const hasJungle = picked.some(isJungleItem);
 
+    let unlockedRemaining = 0;
+    for (let s = slot + 1; s < 6; s++) {
+      if (!lockedItems?.[s]) unlockedRemaining++;
+    }
+
+    let forceJungle: boolean | undefined = undefined;
+    if (lane === "ĐI RỪNG" && !hasJungle && unlockedRemaining === 0) {
+      forceJungle = true;
+    }
+
     const eligiblePool = getEligibleMainItems(
       allItems,
       spell,
@@ -461,7 +475,8 @@ export function rollSixItems(
       hasSupport,
       hasJungle,
       isMage,
-      filterByType
+      filterByType,
+      forceJungle
     );
 
     const duplicableOwned = picked
@@ -1944,18 +1959,31 @@ export function optimizeLoadout(
   for (let idx = 1; idx < 6; idx++) {
     if (loadout.locks.items[idx]) continue;
 
+    let unlockedRemaining = 0;
+    for (let s = idx + 1; s < 6; s++) {
+      if (!loadout.locks.items[s]) unlockedRemaining++;
+    }
+
+    let forceJungle: boolean | undefined = undefined;
+    if (targetLane === "ĐI RỪNG" && !hasJungle && unlockedRemaining === 0) {
+      forceJungle = true;
+    }
+
     const eligiblePool = getEligibleMainItems(
       allItems,
       targetSpell,
       targetLane,
       teamAlreadyHasSupport,
       hasSupport,
-      hasJungle
+      hasJungle,
+      isMage,
+      undefined,
+      forceJungle
     );
 
     let chosen: ItemData | undefined;
 
-    if (targetSpell.slug === "trung-tri" && !hasJungle) {
+    if (targetLane === "ĐI RỪNG" && !hasJungle) {
       const junglePref = isMage
         ? ["guom-loki"]
         : isMarksman

@@ -15,6 +15,6 @@
   - Sau mỗi lần hoàn thành việc sửa code/nhập dữ liệu (hoặc khi t yêu cầu lưu tiến độ), m BẮT BUỘC tự cập nhật lại mục **"5. Trạng thái & Tiến độ hiện tại"** ở cuối file này (ghi đè nội dung cũ thật ngắn gọn trong 3–5 gạch đầu dòng để tiết kiệm token), rồi nhắn báo cho t chạy `npm run typecheck`.
 
 4. **Trạng thái & Tiến độ hiện tại (Tự động cập nhật):**
-  - **Đã hoàn thành:** Xóa thông tin `Local Preview Mode` trong thẻ badge trang chủ (`src/app/page.tsx`), chỉ giữ lại `Phiên bản {patch.version}` ("Phiên bản S4 2026").
+  - **Đã hoàn thành:** Cập nhật quy tắc random trang bị trong `src/lib/randomizer.ts` (bắt buộc có đúng 1 đồ đi rừng khi đi lane Rừng, tuyệt đối không có đồ đi rừng ở 4 đường còn lại cho cả Random bình thường và Random tối ưu).
   - **Đang làm dở:** Không có.
-  - **Việc cần làm tiếp theo:** Chạy `npm run typecheck` để kiểm tra lỗi TypeScript, sau đó `npm run dev` để xem giao diện.
+  - **Việc cần làm tiếp theo:** Chạy `npm run typecheck` để kiểm tra TypeScript.
