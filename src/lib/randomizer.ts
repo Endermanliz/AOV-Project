@@ -2111,9 +2111,7 @@ export function parsePlayerNames(input: string): string[] {
     .split(/[\n,]+/)
     .map((s) => s.trim())
     .filter(Boolean);
-  return names.length > 0
-    ? names
-    : ["Người chơi 1", "Người chơi 2", "Người chơi 3", "Người chơi 4", "Người chơi 5"];
+  return names;
 }
 
 export function rollAllPlayers(params: {

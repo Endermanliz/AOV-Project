@@ -115,13 +115,13 @@ export function RandomizerHub({
   const [spellCatalog, setSpellCatalog] = useState<SummonerSpell[]>(() =>
     resolveSpellCatalog(spells)
   );
-  const [playerInput, setPlayerInput] = useState("Quang, Ly, Minh, Nam, Tú");
+  const [playerInput, setPlayerInput] = useState("");
   const [explicitTeams, setExplicitTeams] = useState<{
     blue: string[];
     red: string[];
   }>({
-    blue: ["Quang", "Ly", "Minh"],
-    red: ["Nam", "Tú"],
+    blue: [],
+    red: [],
   });
   const [teamMode, setTeamMode] = useState<TeamMode>("team5");
   const [rollStyle, setRollStyle] = useState<RollStyle>("chaos");
@@ -142,7 +142,7 @@ export function RandomizerHub({
 
   const [players, setPlayers] = useState<PlayerLoadout[]>(() =>
     rollAllPlayers({
-      playerNamesInput: "Quang, Ly, Minh, Nam, Tú",
+      playerNamesInput: "",
       teamMode: "team5",
       arcanaMode: "cluster",
       heroes,
@@ -164,25 +164,10 @@ export function RandomizerHub({
   const [optimizeHelpOpen, setOptimizeHelpOpen] = useState(false);
   const [playerModalOpen, setPlayerModalOpen] = useState(false);
   const [modalTeamMode, setModalTeamMode] = useState<TeamMode>("team5");
-  const [quickNamesDraft, setQuickNamesDraft] = useState(
-    "Quang, Ly, Minh, Nam, Tú"
-  );
-  const [team5Draft, setTeam5Draft] = useState<DraftPlayerSlot[]>([
-    { id: null, name: "Quang" },
-    { id: null, name: "Ly" },
-    { id: null, name: "Minh" },
-    { id: null, name: "Nam" },
-    { id: null, name: "Tú" },
-  ]);
-  const [blueDraft, setBlueDraft] = useState<DraftPlayerSlot[]>([
-    { id: null, name: "Quang" },
-    { id: null, name: "Ly" },
-    { id: null, name: "Minh" },
-  ]);
-  const [redDraft, setRedDraft] = useState<DraftPlayerSlot[]>([
-    { id: null, name: "Nam" },
-    { id: null, name: "Tú" },
-  ]);
+  const [quickNamesDraft, setQuickNamesDraft] = useState("");
+  const [team5Draft, setTeam5Draft] = useState<DraftPlayerSlot[]>([]);
+  const [blueDraft, setBlueDraft] = useState<DraftPlayerSlot[]>([]);
+  const [redDraft, setRedDraft] = useState<DraftPlayerSlot[]>([]);
   const [history, setHistory] = useState<RandomHistoryEntry[]>([]);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -314,14 +299,10 @@ export function RandomizerHub({
       .split(/[\n,]+/)
       .map((s) => s.trim())
       .filter(Boolean);
-    const normalizedInput =
-      parsedRaw.length === 0 ? "Người chơi 1" : parsedRaw.join(", ");
+    const normalizedInput = parsedRaw.join(", ");
     const resolvedMode: TeamMode =
       parsedRaw.length > 5 ? "versus" : nextMode;
 
-    if (parsedRaw.length === 0 && playerInput !== "Người chơi 1") {
-      setPlayerInput("Người chơi 1");
-    }
     if (resolvedMode !== teamMode) {
       setTeamMode(resolvedMode);
     }

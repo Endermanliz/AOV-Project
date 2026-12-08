@@ -15,6 +15,6 @@
   - Sau mỗi lần hoàn thành việc sửa code/nhập dữ liệu (hoặc khi t yêu cầu lưu tiến độ), m BẮT BUỘC tự cập nhật lại mục **"5. Trạng thái & Tiến độ hiện tại"** ở cuối file này (ghi đè nội dung cũ thật ngắn gọn trong 3–5 gạch đầu dòng để tiết kiệm token), rồi nhắn báo cho t chạy `npm run typecheck`.
 
 4. **Trạng thái & Tiến độ hiện tại (Tự động cập nhật):**
-  - **Đã hoàn thành:** Cập nhật quy tắc random trang bị trong `src/lib/randomizer.ts` (bắt buộc có đúng 1 đồ đi rừng khi đi lane Rừng, tuyệt đối không có đồ đi rừng ở 4 đường còn lại cho cả Random bình thường và Random tối ưu).
+  - **Đã hoàn thành:** Xóa bỏ 5 tên mặc định (`Quang, Ly, Minh, Nam, Tú`), đặt giá trị khởi tạo ban đầu danh sách/ô nhập người chơi trong `RandomizerHub` và `parsePlayerNames` thành rỗng để khởi động hiển thị `Người chơi (0)`.
   - **Đang làm dở:** Không có.
   - **Việc cần làm tiếp theo:** Chạy `npm run typecheck` để kiểm tra TypeScript.
