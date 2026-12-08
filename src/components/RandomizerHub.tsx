@@ -137,27 +137,32 @@ export function RandomizerHub({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const [arcanaMode, setArcanaMode] = useState<ArcanaMode>("cluster");
-  const [currentSeed, setCurrentSeed] = useState<string>("AOV-START1");
-
-  const [players, setPlayers] = useState<PlayerLoadout[]>(() =>
-    rollAllPlayers({
-      playerNamesInput: "",
-      teamMode: "team5",
-      arcanaMode: "cluster",
+  function rollSoloLoadout(seed: string, style: RollStyle = rollStyle) {
+    const rng = createRng(seed);
+    return buildSingleLoadout({
+      id: "solo-default",
+      playerName: "",
+      team: "blue",
       heroes,
       items,
       arcana,
       enchantments,
-      seedCode: "AOV-START1",
-      spellsCatalog: resolveSpellCatalog(spells),
-      rollStyle: "chaos",
-    })
+      arcanaMode,
+      rng,
+      spellsCatalog: spellCatalog,
+      rollStyle: style,
+    });
+  }
+
+  const [arcanaMode, setArcanaMode] = useState<ArcanaMode>("cluster");
+  const [currentSeed, setCurrentSeed] = useState<string>("AOV-START1");
+
+  const [players, setPlayers] = useState<PlayerLoadout[]>([]);
+  const [soloPlayer, setSoloPlayer] = useState<PlayerLoadout | null>(() =>
+    rollSoloLoadout("AOV-START1", "chaos")
   );
 
-  const [activePlayerId, setActivePlayerId] = useState<string>(
-    () => players[0]?.id ?? ""
-  );
+  const [activePlayerId, setActivePlayerId] = useState<string>("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [historyOpen, setHistoryOpen] = useState(false);
   const [statsModalOpen, setStatsModalOpen] = useState(false);
@@ -246,24 +251,37 @@ export function RandomizerHub({
     });
   }
 
-  const activePlayer = useMemo(
-    () => players.find((p) => p.id === activePlayerId) ?? players[0] ?? null,
-    [players, activePlayerId]
-  );
+  const activePlayer = useMemo(() => {
+    if (players.length > 0) {
+      return players.find((p) => p.id === activePlayerId) ?? players[0] ?? null;
+    }
+    return soloPlayer;
+  }, [players, activePlayerId, soloPlayer]);
 
   const blueTeam = useMemo(
-    () => players.filter((p) => p.team === "blue"),
-    [players]
+    () =>
+      players.length > 0
+        ? players.filter((p) => p.team === "blue")
+        : soloPlayer
+        ? [soloPlayer]
+        : [],
+    [players, soloPlayer]
   );
   const redTeam = useMemo(
-    () => players.filter((p) => p.team === "red"),
-    [players]
+    () =>
+      players.length > 0 ? players.filter((p) => p.team === "red") : [],
+    [players, soloPlayer]
   );
 
   function teamHasSupportExcluding(
     team: "blue" | "red",
     excludePlayerId: string
   ): boolean {
+    if (players.length === 0) {
+      return soloPlayer
+        ? hasSupportItemInBuild(soloPlayer.items) && soloPlayer.id !== excludePlayerId
+        : false;
+    }
     return players.some(
       (p) =>
         p.team === team &&
@@ -294,6 +312,14 @@ export function RandomizerHub({
   ) {
     const seed = generateSeedCode();
     const rng = createRng(seed);
+
+    if (players.length === 0) {
+      const rolledSolo = rollSoloLoadout(seed, nextStyle);
+      setCurrentSeed(seed);
+      setSoloPlayer(rolledSolo);
+      setSelectedIds(new Set());
+      return;
+    }
 
     const parsedRaw = overrideInput
       .split(/[\n,]+/)
@@ -542,6 +568,10 @@ export function RandomizerHub({
 
   function updateActivePlayer(updater: (current: PlayerLoadout) => PlayerLoadout) {
     if (!activePlayer) return;
+    if (players.length === 0) {
+      setSoloPlayer(updater(soloPlayer!));
+      return;
+    }
     setPlayers((prev) =>
       prev.map((p) => (p.id === activePlayer.id ? updater(p) : p))
     );
@@ -1523,7 +1553,11 @@ export function RandomizerHub({
         {/* Player Tabs */}
         {teamMode === "team5" ? (
           <div className="flex flex-wrap gap-1.5">
-            {players.map((p) => renderPlayerTab(p, false))}
+            {players.length > 0
+              ? players.map((p) => renderPlayerTab(p, false))
+              : soloPlayer
+              ? renderPlayerTab(soloPlayer, false)
+              : null}
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2">
