@@ -19,6 +19,6 @@
    - Sau mỗi lần hoàn thành việc sửa code/nhập dữ liệu (hoặc khi t yêu cầu lưu tiến độ), m BẮT BUỘC tự cập nhật lại mục **"5. Trạng thái & Tiến độ hiện tại"** ở cuối file này (ghi đè nội dung cũ thật ngắn gọn trong 3–5 gạch đầu dòng để tiết kiệm token).
 
 5. **Trạng thái & Tiến độ hiện tại (Tự động cập nhật):**
-   - **Đã hoàn thành:** Hoàn thiện toàn diện `/random` (`randomizer.ts` + `RandomizerHub.tsx`) với chế độ `🎯 Random Bình Thường` chia đủ 5 đường không trùng lặp mỗi đội (tướng hợp đúng đường + phép, đồ, phù hiệu, ngọc chuẩn), popup sửa tên/chia 2 đội (giữ nguyên Tướng/Đồ khi bấm `Áp dụng`, tự chia 2 đội khi `> 5` người, tự tạo `Người chơi 1` khi danh sách trống), các khối đề xuất đồ/phép chữ lớn rõ ràng và lối tắt `/random` trên Trang chủ (`page.tsx`).
+   - **Đã hoàn thành:** Cập nhật tiêu đề lớn thành "Content Liên Quân" và mô tả thành "Liên Quân lô tô: thắng làm vua thua đổ lỗi" trên trang chủ (`src/app/page.tsx`).
    - **Đang làm dở:** Không có.
-   - **Việc cần làm tiếp theo:** Chạy `npm run dev` để test trực quan chế độ `Random Bình Thường` 5 đường và các màn hình chính.
+   - **Việc cần làm tiếp theo:** Chạy `npm run dev` để kiểm tra trực quan giao diện trang chủ mới.

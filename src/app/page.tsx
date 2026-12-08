@@ -90,13 +90,10 @@ export default async function HomePage() {
               </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-white sm:text-4xl">
-              Cơ sở dữ liệu Liên Quân Mobile{" "}
-              <span className="text-aov-gold">tự cập nhật theo Patch</span>
+              Content Liên Quân
             </h1>
             <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-              Kiến trúc Source of Truth với Prisma + PostgreSQL, bộ tính chỉ số
-              thời gian thực và pipeline GitHub Actions + AI tự động bóc tách
-              Patch Note từ Garena chờ duyệt 1-click.
+              Liên Quân lô tô: thắng làm vua thua đổ lỗi
             </p>
           </div>
 
