@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import {
   getArcana,
-  getDataSourceMode,
   getEnchantments,
   getHeroes,
   getItems,
@@ -19,9 +18,8 @@ import {
 } from "@/lib/data";
 
 export default async function HomePage() {
-  const [mode, patch, heroes, items, arcana, enchantments, drafts] =
+  const [patch, heroes, items, arcana, enchantments, drafts] =
     await Promise.all([
-      getDataSourceMode(),
       getLatestPatch(),
       getHeroes(),
       getItems(),
@@ -82,12 +80,6 @@ export default async function HomePage() {
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full border border-aov-gold/30 bg-aov-gold/10 px-3 py-1 text-xs font-medium text-aov-gold">
               <span>Phiên bản {patch.version}</span>
-              <span>•</span>
-              <span>
-                {mode === "postgresql"
-                  ? "PostgreSQL Connected"
-                  : "Local Preview Mode (Chưa kết nối DB)"}
-              </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-white sm:text-4xl">
               Content Liên Quân
