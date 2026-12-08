@@ -142,19 +142,27 @@ export function Sidebar({
               </div>
               {DATA_LINKS.map(({ href, label, icon: Icon }) => {
                 const active = pathname === href || (href !== "/" && pathname.startsWith(href));
+                const isItems = href === "/items";
                 return (
                   <Link
                     key={href}
                     href={href}
                     onClick={closeAll}
-                    className={`group flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                    className={`group flex items-center justify-between rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 ${
                       active
                         ? "bg-aov-gold text-slate-950 shadow-md shadow-aov-gold/10"
                         : "text-slate-400 hover:bg-aov-surface hover:text-white hover:translate-x-1"
                     }`}
                   >
-                    <Icon className={`h-5 w-5 ${active ? "text-slate-950" : "text-slate-400 group-hover:text-white"}`} />
-                    <span>{label}</span>
+                    <div className="flex items-center gap-3">
+                      <Icon className={`h-5 w-5 ${active ? "text-slate-950" : "text-slate-400 group-hover:text-white"}`} />
+                      <span>{label}</span>
+                    </div>
+                    {isItems && (
+                      <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${active ? "bg-slate-950/20 text-slate-950" : "bg-amber-500/10 text-amber-400 border border-amber-500/20"}`}>
+                        Đang cập nhật
+                      </span>
+                    )}
                   </Link>
                 );
               })}

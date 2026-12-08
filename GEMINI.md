@@ -15,6 +15,6 @@
   - Sau mỗi lần hoàn thành việc sửa code/nhập dữ liệu (hoặc khi t yêu cầu lưu tiến độ), m BẮT BUỘC tự cập nhật lại mục **"5. Trạng thái & Tiến độ hiện tại"** ở cuối file này (ghi đè nội dung cũ thật ngắn gọn trong 3–5 gạch đầu dòng để tiết kiệm token), rồi nhắn báo cho t chạy `npm run typecheck`.
 
 4. **Trạng thái & Tiến độ hiện tại (Tự động cập nhật):**
-  - **Đã hoàn thành:** Hỗ trợ quay ngay khi `Người chơi (0)` với slot mặc định (giữ nguyên state `players` rỗng `[]`), tự động quay 1 lần khi mở trang `/random` lần đầu, và tab kết quả chỉ hiển thị tên tướng khi chưa nhập tên người chơi.
+  - **Đã hoàn thành:** Thêm huy hiệu chú thích "Đang cập nhật" vào danh mục Trang bị trên Sidebar; hỗ trợ quay ngay khi `Người chơi (0)` với slot mặc định và tab kết quả chỉ hiện tên tướng khi chưa nhập tên người chơi.
   - **Đang làm dở:** Không có.
   - **Việc cần làm tiếp theo:** Chạy `npm run typecheck` để kiểm tra lỗi TypeScript.
