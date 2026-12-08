@@ -15,6 +15,6 @@
   - Sau mỗi lần hoàn thành việc sửa code/nhập dữ liệu (hoặc khi t yêu cầu lưu tiến độ), m BẮT BUỘC tự cập nhật lại mục **"5. Trạng thái & Tiến độ hiện tại"** ở cuối file này (ghi đè nội dung cũ thật ngắn gọn trong 3–5 gạch đầu dòng để tiết kiệm token), rồi nhắn báo cho t chạy `npm run typecheck`.
 
 4. **Trạng thái & Tiến độ hiện tại (Tự động cập nhật):**
-  - **Đã hoàn thành:** Xóa bỏ 5 tên mặc định (`Quang, Ly, Minh, Nam, Tú`), đặt giá trị khởi tạo ban đầu danh sách/ô nhập người chơi trong `RandomizerHub` và `parsePlayerNames` thành rỗng để khởi động hiển thị `Người chơi (0)`.
+  - **Đã hoàn thành:** Cập nhật `renderPlayerTab` trong `RandomizerHub` để khi danh sách người chơi trống hoặc tên là "Người chơi 1" / rỗng thì chỉ hiển thị tên tướng, ngược lại hiển thị "Tên người chơi (Tên tướng)".
   - **Đang làm dở:** Không có.
   - **Việc cần làm tiếp theo:** Chạy `npm run typecheck` để kiểm tra TypeScript.

@@ -1276,7 +1276,9 @@ export function RandomizerHub({
           iconClassName="h-3 w-3 text-[#eab308]"
         />
         <span>
-          {p.playerName} ({p.hero.name})
+          {players.length === 0 || !p.playerName || p.playerName === "Người chơi 1"
+            ? p.hero.name
+            : `${p.playerName} (${p.hero.name})`}
         </span>
       </div>
     );
