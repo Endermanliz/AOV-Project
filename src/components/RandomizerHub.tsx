@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3,
   Check,
+  ChevronDown,
   Compass,
   Copy,
   Dices,
@@ -124,6 +125,18 @@ export function RandomizerHub({
   });
   const [teamMode, setTeamMode] = useState<TeamMode>("team5");
   const [rollStyle, setRollStyle] = useState<RollStyle>("chaos");
+  const [rollStyleDropdownOpen, setRollStyleDropdownOpen] = useState(false);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (!(e.target as HTMLElement).closest(".roll-style-dropdown-container")) {
+        setRollStyleDropdownOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
   const [arcanaMode, setArcanaMode] = useState<ArcanaMode>("cluster");
   const [currentSeed, setCurrentSeed] = useState<string>("AOV-START1");
 
@@ -1350,41 +1363,111 @@ export function RandomizerHub({
       {/* Control & Team Bar */}
       <section className="shrink-0 rounded-xl border border-[#eab308]/25 bg-[#0f1624] px-3 py-2 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleToggleRollStyle}
-            title={
-              rollStyle === "normal"
-                ? "Random đội hình chuẩn meta đủ 5 đường đi thuần túy ngẫu nhiên theo chất tướng và đường. Bấm để chuyển sang Random Tối Ưu (đang phát triển)."
-                : rollStyle === "optimal"
-                ? "Đang bật Random Tối Ưu (đang phát triển): đội hình chuẩn meta đủ 5 đường đi kèm tối ưu hóa toàn diện trang bị, ngọc, phù hiệu meta. Bấm để chuyển sang Random Toàn Bộ."
-                : "Đang bật Random Toàn Bộ: quay ngẫu nhiên mọi thành phần. Bấm để chuyển sang Random Bình Thường."
-            }
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs sm:text-sm font-bold transition ${
-              rollStyle === "normal"
-                ? "border-emerald-400 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 shadow-[0_0_10px_rgba(52,211,153,0.2)]"
-                : rollStyle === "optimal"
-                ? "border-amber-400 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 shadow-[0_0_10px_rgba(251,191,36,0.2)]"
-                : "border-[#eab308]/60 bg-[#eab308]/15 text-[#eab308] hover:bg-[#eab308]/25"
-            }`}
-          >
-            {rollStyle === "normal" ? (
-              <>
-                <Target className="h-4 w-4 shrink-0" />
-                <span>🎯 Random Bình Thường</span>
-              </>
-            ) : rollStyle === "optimal" ? (
-              <>
-                <Sparkles className="h-4 w-4 shrink-0" />
-                <span>⚡ Random tối ưu (đang phát triển)</span>
-              </>
-            ) : (
-              <>
-                <Dices className="h-4 w-4 shrink-0" />
-                <span>🎲 Random Toàn Bộ</span>
-              </>
+          <div className="relative roll-style-dropdown-container">
+            <button
+              type="button"
+              onClick={() => setRollStyleDropdownOpen((prev) => !prev)}
+              title="Chọn chế độ quay"
+              className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs sm:text-sm font-bold transition ${
+                rollStyle === "normal"
+                  ? "border-emerald-400 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 shadow-[0_0_10px_rgba(52,211,153,0.2)]"
+                  : rollStyle === "optimal"
+                  ? "border-amber-400 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 shadow-[0_0_10px_rgba(251,191,36,0.2)]"
+                  : "border-[#eab308]/60 bg-[#eab308]/15 text-[#eab308] hover:bg-[#eab308]/25"
+              }`}
+            >
+              {rollStyle === "normal" ? (
+                <>
+                  <Target className="h-4 w-4 shrink-0" />
+                  <span>🎯 Random Bình Thường</span>
+                </>
+              ) : rollStyle === "optimal" ? (
+                <>
+                  <Sparkles className="h-4 w-4 shrink-0" />
+                  <span>⚡ Random tối ưu (đang phát triển)</span>
+                </>
+              ) : (
+                <>
+                  <Dices className="h-4 w-4 shrink-0" />
+                  <span>🎲 Random Toàn Bộ</span>
+                </>
+              )}
+              <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${rollStyleDropdownOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {rollStyleDropdownOpen && (
+              <div className="absolute top-full left-0 mt-2 w-72 z-50 rounded-xl border border-slate-700 bg-[#0f1624] shadow-2xl p-2 space-y-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRollStyle("normal");
+                    handleFullRoll(teamMode, "normal");
+                    setRollStyleDropdownOpen(false);
+                  }}
+                  className={`w-full flex items-start justify-between gap-2 rounded-lg p-2 text-left transition ${
+                    rollStyle === "normal" ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40" : "hover:bg-slate-800 text-slate-200"
+                  }`}
+                >
+                  <div>
+                    <div className="font-bold flex items-center gap-1.5 text-xs sm:text-sm">
+                      <Target className="h-4 w-4 shrink-0 text-emerald-400" />
+                      <span>Random Bình Thường</span>
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                      Đội hình chuẩn meta đủ 5 đường đi, ngẫu nhiên theo chất tướng và đường.
+                    </div>
+                  </div>
+                  {rollStyle === "normal" && <Check className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRollStyle("optimal");
+                    handleFullRoll(teamMode, "optimal");
+                    setRollStyleDropdownOpen(false);
+                  }}
+                  className={`w-full flex items-start justify-between gap-2 rounded-lg p-2 text-left transition ${
+                    rollStyle === "optimal" ? "bg-amber-500/20 text-amber-300 border border-amber-500/40" : "hover:bg-slate-800 text-slate-200"
+                  }`}
+                >
+                  <div>
+                    <div className="font-bold flex items-center gap-1.5 text-xs sm:text-sm">
+                      <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
+                      <span>Random Tối Ưu <span className="text-[10px] text-amber-400 font-normal">(đang phát triển)</span></span>
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                      Đội hình chuẩn meta kèm tối ưu hóa toàn diện trang bị, ngọc, phù hiệu meta.
+                    </div>
+                  </div>
+                  {rollStyle === "optimal" && <Check className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRollStyle("chaos");
+                    handleFullRoll(teamMode, "chaos");
+                    setRollStyleDropdownOpen(false);
+                  }}
+                  className={`w-full flex items-start justify-between gap-2 rounded-lg p-2 text-left transition ${
+                    rollStyle === "chaos" ? "bg-yellow-500/20 text-yellow-300 border border-yellow-500/40" : "hover:bg-slate-800 text-slate-200"
+                  }`}
+                >
+                  <div>
+                    <div className="font-bold flex items-center gap-1.5 text-xs sm:text-sm">
+                      <Dices className="h-4 w-4 shrink-0 text-yellow-400" />
+                      <span>Random Toàn Bộ</span>
+                    </div>
+                    <div className="text-[11px] text-slate-400 mt-0.5 leading-snug">
+                      Quay ngẫu nhiên mọi thành phần (tướng, đường, phép, ngọc, đồ).
+                    </div>
+                  </div>
+                  {rollStyle === "chaos" && <Check className="h-4 w-4 text-yellow-400 shrink-0 mt-0.5" />}
+                </button>
+              </div>
             )}
-          </button>
+          </div>
 
           <button
             type="button"
