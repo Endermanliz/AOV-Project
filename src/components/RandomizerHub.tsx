@@ -148,6 +148,8 @@ export function RandomizerHub({
       arcana,
       enchantments,
       arcanaMode,
+      usedHeroSlugsInTeam: new Set(),
+      teamAlreadyHasSupport: false,
       rng,
       spellsCatalog: spellCatalog,
       rollStyle: style,
