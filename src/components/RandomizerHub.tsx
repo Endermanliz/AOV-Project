@@ -390,7 +390,7 @@ export function RandomizerHub({
     };
 
     const normalLaneById = new Map<string, RandomLane>();
-    if (nextStyle === "normal") {
+    if (rollStyle === "normal" || rollStyle === "optimal") {
       const blueLanes = assignLanesForList(
         players.filter((p) => p.team === "blue")
       );
@@ -474,7 +474,7 @@ export function RandomizerHub({
     );
 
     const normalLaneById = new Map<string, RandomLane>();
-    if (rollStyle === "normal") {
+    if (rollStyle === "normal" || rollStyle === "optimal") {
       (["blue", "red"] as const).forEach((team) => {
         const reserved = new Set<RandomLane>(
           players
@@ -579,7 +579,7 @@ export function RandomizerHub({
     const pool = heroes.filter(
       (h) => !usedByTeammates.has(h.slug) && h.slug !== activePlayer.hero.slug
     );
-    if (rollStyle === "normal") {
+    if (rollStyle === "normal" || rollStyle === "optimal") {
       const nextHero =
         pickHeroForLane(
           activePlayer.lane,
@@ -587,19 +587,38 @@ export function RandomizerHub({
           rng
         ) ?? heroes[Math.floor(rng() * heroes.length)];
       const teamSup = teamHasSupportExcluding(activePlayer.team, activePlayer.id);
-      const optimized = optimizeLoadout(
-        { ...activePlayer, hero: nextHero },
-        items,
-        arcana,
-        enchantments,
-        teamSup,
-        rng,
-        spellCatalog,
-        activePlayer.lane
-      );
-      updateActivePlayer(() => optimized);
-      setArcanaMode(optimized.arcana.mode);
-      return;
+      if (rollStyle === "optimal") {
+        const optimized = optimizeLoadout(
+          { ...activePlayer, hero: nextHero },
+          items,
+          arcana,
+          enchantments,
+          teamSup,
+          rng,
+          spellCatalog,
+          activePlayer.lane
+        );
+        updateActivePlayer(() => optimized);
+        setArcanaMode(optimized.arcana.mode);
+        return;
+      } else {
+        const isMage = nextHero.roles.includes("Mage");
+        const nextItems = rollSixItems(
+          items,
+          activePlayer.spell,
+          activePlayer.lane,
+          teamSup,
+          activePlayer.arcana.totalStats.cooldownReductionPct,
+          rng,
+          activePlayer.items,
+          activePlayer.locks.items,
+          isMage,
+          true
+        );
+        const stats = computeLoadoutStats(nextHero, nextItems, activePlayer.arcana);
+        updateActivePlayer((p) => (p ? { ...p, hero: nextHero, items: nextItems, optimization: undefined, ...stats } : p));
+        return;
+      }
     }
 
     const nextHero =
@@ -853,7 +872,12 @@ export function RandomizerHub({
   }
 
   function handleToggleRollStyle() {
-    const nextStyle: RollStyle = rollStyle === "normal" ? "chaos" : "normal";
+    const nextStyle: RollStyle =
+      rollStyle === "chaos"
+        ? "normal"
+        : rollStyle === "normal"
+        ? "optimal"
+        : "chaos";
     setRollStyle(nextStyle);
     handleFullRoll(teamMode, nextStyle);
   }
@@ -1063,7 +1087,7 @@ export function RandomizerHub({
     });
 
     const newSlotLanes = new Map<number, RandomLane>();
-    if (rollStyle === "normal") {
+    if (rollStyle === "normal" || rollStyle === "optimal") {
       (["blue", "red"] as const).forEach((team) => {
         const reserved = new Set<RandomLane>(
           rawList
@@ -1331,12 +1355,16 @@ export function RandomizerHub({
             onClick={handleToggleRollStyle}
             title={
               rollStyle === "normal"
-                ? "Random đội hình chuẩn meta đủ 5 đường đi (Tà Thần, Rừng, Giữa, Rồng, Trợ Thủ) kèm trang bị, phù hiệu, bảng ngọc chuẩn cho từng tướng (vẫn giữ ô khóa 🔒). Bấm để chuyển sang Random Toàn Bộ."
-                : "Đang bật Random Toàn Bộ: quay ngẫu nhiên mọi thành phần. Bấm để chuyển sang Random Bình Thường (Random đội hình chuẩn meta đủ 5 đường đi)."
+                ? "Random đội hình chuẩn meta đủ 5 đường đi thuần túy ngẫu nhiên theo chất tướng và đường. Bấm để chuyển sang Random Tối Ưu (đang phát triển)."
+                : rollStyle === "optimal"
+                ? "Đang bật Random Tối Ưu (đang phát triển): đội hình chuẩn meta đủ 5 đường đi kèm tối ưu hóa toàn diện trang bị, ngọc, phù hiệu meta. Bấm để chuyển sang Random Toàn Bộ."
+                : "Đang bật Random Toàn Bộ: quay ngẫu nhiên mọi thành phần. Bấm để chuyển sang Random Bình Thường."
             }
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs sm:text-sm font-bold transition ${
               rollStyle === "normal"
                 ? "border-emerald-400 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 shadow-[0_0_10px_rgba(52,211,153,0.2)]"
+                : rollStyle === "optimal"
+                ? "border-amber-400 bg-amber-500/20 text-amber-300 hover:bg-amber-500/30 shadow-[0_0_10px_rgba(251,191,36,0.2)]"
                 : "border-[#eab308]/60 bg-[#eab308]/15 text-[#eab308] hover:bg-[#eab308]/25"
             }`}
           >
@@ -1344,6 +1372,11 @@ export function RandomizerHub({
               <>
                 <Target className="h-4 w-4 shrink-0" />
                 <span>🎯 Random Bình Thường</span>
+              </>
+            ) : rollStyle === "optimal" ? (
+              <>
+                <Sparkles className="h-4 w-4 shrink-0" />
+                <span>⚡ Random tối ưu (đang phát triển)</span>
               </>
             ) : (
               <>

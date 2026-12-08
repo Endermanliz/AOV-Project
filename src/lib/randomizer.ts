@@ -14,7 +14,7 @@ import { DEFAULT_SPELLS } from "@/lib/spells-catalog";
 export type TeamMode = "team5" | "versus";
 export type TeamSide = "blue" | "red";
 export type ArcanaMode = "single" | "cluster" | "individual";
-export type RollStyle = "chaos" | "normal";
+export type RollStyle = "chaos" | "normal" | "optimal";
 
 export interface SummonerSpell {
   slug: string;
@@ -303,7 +303,9 @@ function getEligibleMainItems(
   lane: RandomLane,
   teamAlreadyHasSupport: boolean,
   alreadyHasSupportInBuild: boolean,
-  alreadyHasJungleInBuild: boolean
+  alreadyHasJungleInBuild: boolean,
+  isMage?: boolean,
+  filterByType?: boolean
 ): ItemData[] {
   return allItems.filter((item) => {
     if (isBootItem(item)) return false;
@@ -315,6 +317,10 @@ function getEligibleMainItems(
     if (isSupportItem(item)) {
       if (lane !== "TRỢ THỦ") return false;
       if (teamAlreadyHasSupport || alreadyHasSupportInBuild) return false;
+    }
+    if (filterByType && isMage !== undefined) {
+      if (isMage && item.category === "Công") return false;
+      if (!isMage && item.category === "Phép") return false;
     }
     return true;
   });
@@ -336,7 +342,9 @@ export function enforceCdrOnItems(
   teamAlreadyHasSupport: boolean,
   arcanaCdr: number,
   rng: () => number,
-  lockedItems?: boolean[]
+  lockedItems?: boolean[],
+  isMage?: boolean,
+  filterByType?: boolean
 ): ItemData[] {
   const items = [...currentItems];
   const calcCdr = (list: ItemData[]) =>
@@ -385,7 +393,9 @@ export function enforceCdrOnItems(
         lane,
         teamAlreadyHasSupport,
         hasSupport,
-        hasJungle
+        hasJungle,
+        isMage,
+        filterByType
       ).filter(
         (i) => (i.stats.cooldownReductionPct ?? 0) === 0 && !usedSlugs.has(i.slug)
       );
@@ -412,7 +422,9 @@ export function rollSixItems(
   arcanaCdr: number,
   rng: () => number,
   existingItems?: ItemData[],
-  lockedItems?: boolean[]
+  lockedItems?: boolean[],
+  isMage?: boolean,
+  filterByType?: boolean
 ): ItemData[] {
   const bootPool = getBootPool(allItems);
   const picked: ItemData[] = [];
@@ -424,7 +436,8 @@ export function rollSixItems(
     picked.push(pickOne(bootPool, rng));
   }
 
-  let dupChance = 0.1;
+  let dupChance = 0.036;
+  let duplicateAllowed = true;
 
   for (let slot = 1; slot < 6; slot++) {
     if (lockedItems?.[slot] && existingItems?.[slot]) {
@@ -446,20 +459,22 @@ export function rollSixItems(
       lane,
       teamAlreadyHasSupport,
       hasSupport,
-      hasJungle
+      hasJungle,
+      isMage,
+      filterByType
     );
 
     const duplicableOwned = picked
       .slice(1)
-      .filter((i) => !isSupportItem(i) && !isJungleItem(i));
+      .filter((i) => !isSupportItem(i) && !isJungleItem(i) && !isBootItem(i));
 
     const pickedSlugs = new Set(picked.map((i) => i.slug));
     const freshPool = eligiblePool.filter((i) => !pickedSlugs.has(i.slug));
 
     let nextItem: ItemData | undefined;
-    if (duplicableOwned.length > 0 && rng() < dupChance) {
+    if (duplicateAllowed && duplicableOwned.length > 0 && rng() < dupChance) {
       nextItem = pickOne(duplicableOwned, rng);
-      dupChance = dupChance / 2;
+      duplicateAllowed = false;
     } else if (freshPool.length > 0) {
       nextItem = pickOne(freshPool, rng);
     } else if (eligiblePool.length > 0) {
@@ -477,7 +492,9 @@ export function rollSixItems(
     teamAlreadyHasSupport,
     arcanaCdr,
     rng,
-    lockedItems
+    lockedItems,
+    isMage,
+    filterByType
   );
 }
 
@@ -854,7 +871,7 @@ export function buildSingleLoadout(params: {
 
   const locks = existing?.locks ?? createDefaultLocks();
 
-  if (rollStyle === "normal") {
+  if (rollStyle === "normal" || rollStyle === "optimal") {
     const targetLane: RandomLane =
       locks.lane && existing
         ? existing.lane
@@ -877,6 +894,9 @@ export function buildSingleLoadout(params: {
     }
     usedHeroSlugsInTeam.add(hero.slug);
 
+    const isMage = hero.roles.includes("Mage");
+    const filterItemsByType = rollStyle === "normal";
+
     const seedSpell =
       targetLane === "ĐI RỪNG"
         ? pickOptimalSpell(hero, "ĐI RỪNG", spellsCatalog)
@@ -891,7 +911,11 @@ export function buildSingleLoadout(params: {
             targetLane,
             teamAlreadyHasSupport,
             0,
-            rng
+            rng,
+            existing?.items,
+            locks.items,
+            isMage,
+            filterItemsByType
           );
     const seedEnchantments =
       existing?.enchantments ??
@@ -930,16 +954,20 @@ export function buildSingleLoadout(params: {
       ...seedStats,
     };
 
-    return optimizeLoadout(
-      draft,
-      items,
-      arcana,
-      enchantments,
-      teamAlreadyHasSupport,
-      rng,
-      spellsCatalog,
-      targetLane
-    );
+    if (rollStyle === "optimal") {
+      return optimizeLoadout(
+        draft,
+        items,
+        arcana,
+        enchantments,
+        teamAlreadyHasSupport,
+        rng,
+        spellsCatalog,
+        targetLane
+      );
+    }
+
+    return draft;
   }
 
   // 1. Hero
@@ -2127,11 +2155,11 @@ export function rollAllPlayers(params: {
   const redEntries = teamEntries.filter((e) => e.team === "red");
 
   const normalBlueLanes =
-    rollStyle === "normal"
+    rollStyle === "normal" || rollStyle === "optimal"
       ? assignTeamNormalLanes(blueEntries.length, rng)
       : [];
   const normalRedLanes =
-    rollStyle === "normal"
+    rollStyle === "normal" || rollStyle === "optimal"
       ? assignTeamNormalLanes(redEntries.length, rng)
       : [];
 
@@ -2142,7 +2170,7 @@ export function rollAllPlayers(params: {
     const usedSet = team === "blue" ? usedHeroesBlue : usedHeroesRed;
     const hasSupport = team === "blue" ? supportTakenBlue : supportTakenRed;
     const assignedLane =
-      rollStyle === "normal"
+      rollStyle === "normal" || rollStyle === "optimal"
         ? team === "blue"
           ? normalBlueLanes[blueCursor++]
           : normalRedLanes[redCursor++]
