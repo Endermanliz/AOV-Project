@@ -15,6 +15,6 @@
   - Sau mỗi lần hoàn thành việc sửa code/nhập dữ liệu (hoặc khi t yêu cầu lưu tiến độ), m BẮT BUỘC tự cập nhật lại mục **"5. Trạng thái & Tiến độ hiện tại"** ở cuối file này (ghi đè nội dung cũ thật ngắn gọn trong 3–5 gạch đầu dòng để tiết kiệm token), rồi nhắn báo cho t chạy `npm run typecheck`.
 
 4. **Trạng thái & Tiến độ hiện tại (Tự động cập nhật):**
-  - **Đã hoàn thành:** Thêm huy hiệu chú thích "Đang cập nhật" vào danh mục Trang bị trên Sidebar; hỗ trợ quay ngay khi `Người chơi (0)` với slot mặc định và tab kết quả chỉ hiện tên tướng khi chưa nhập tên người chơi.
+  - **Đã hoàn thành:** Xóa bỏ nút "✨ Tối ưu" và popover giải thích `(?)` khỏi khung tổng chỉ số trong RandomizerHub, giữ lại nút "Xem thêm chỉ số" căn đối; dọn sạch chú thích cũ.
   - **Đang làm dở:** Không có.
   - **Việc cần làm tiếp theo:** Chạy `npm run typecheck` để kiểm tra lỗi TypeScript.

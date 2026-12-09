@@ -164,11 +164,33 @@ export function RandomizerHub({
     rollSoloLoadout("AOV-START1", "chaos")
   );
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const seed = generateSeedCode();
+    const rng = createRng(seed);
+    const rolledSolo = buildSingleLoadout({
+      id: "solo-default",
+      playerName: "",
+      team: "blue",
+      heroes,
+      items,
+      arcana,
+      enchantments,
+      arcanaMode,
+      usedHeroSlugsInTeam: new Set(),
+      teamAlreadyHasSupport: false,
+      rng,
+      spellsCatalog: spellCatalog,
+      rollStyle: rollStyle,
+    });
+    setCurrentSeed(seed);
+    setSoloPlayer(rolledSolo);
+  }, []);
+
   const [activePlayerId, setActivePlayerId] = useState<string>("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [historyOpen, setHistoryOpen] = useState(false);
   const [statsModalOpen, setStatsModalOpen] = useState(false);
-  const [optimizeHelpOpen, setOptimizeHelpOpen] = useState(false);
   const [playerModalOpen, setPlayerModalOpen] = useState(false);
   const [modalTeamMode, setModalTeamMode] = useState<TeamMode>("team5");
   const [quickNamesDraft, setQuickNamesDraft] = useState("");
@@ -869,23 +891,6 @@ export function RandomizerHub({
       optimization: undefined,
       ...stats,
     }));
-  }
-
-  function handleOptimizeStats() {
-    if (!activePlayer) return;
-    const rng = createRng(generateSeedCode());
-    const teamSup = teamHasSupportExcluding(activePlayer.team, activePlayer.id);
-    const optimized = optimizeLoadout(
-      activePlayer,
-      items,
-      arcana,
-      enchantments,
-      teamSup,
-      rng,
-      spellCatalog
-    );
-    updateActivePlayer(() => optimized);
-    setArcanaMode(optimized.arcana.mode);
   }
 
   function togglePlayerCheckbox(id: string) {
@@ -1701,9 +1706,7 @@ export function RandomizerHub({
                 </div>
               ) : (
                 <div className="rounded-lg border border-slate-800/80 bg-[#0a0f18]/70 px-2.5 py-2 text-xs leading-snug text-slate-400">
-                  Bấm <strong className="text-[#eab308]">✨ Tối ưu</strong> hoặc
-                  bật <strong className="text-emerald-300">🎯 Random Bình Thường</strong>{" "}
-                  để xem lý do lên đồ &amp; 3 món thay thế theo đội hình địch.
+                  Hãy quay ngẫu nhiên hoặc chọn chế độ <strong className="text-emerald-300">🎯 Random Bình Thường</strong> để xem kết quả.
                 </div>
               )}
             </div>
@@ -1961,76 +1964,15 @@ export function RandomizerHub({
                 />
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center">
                 <button
                   type="button"
                   onClick={() => setStatsModalOpen(true)}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-[#0f1624] py-1.5 text-xs sm:text-sm font-semibold text-slate-200 transition hover:border-sky-400"
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-[#0f1624] py-1.5 text-xs sm:text-sm font-semibold text-slate-200 transition hover:border-sky-400"
                 >
                   <BarChart3 className="h-4 w-4 text-sky-400" />
                   Xem thêm chỉ số
                 </button>
-
-                <button
-                  type="button"
-                  onClick={handleOptimizeStats}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#eab308]/50 bg-[#0f1624] px-3.5 py-1.5 text-xs sm:text-sm font-bold text-[#eab308] transition hover:bg-[#eab308]/15"
-                >
-                  <Wand2 className="h-4 w-4" />
-                  Tối ưu
-                </button>
-
-                {/* Optimize Help (?) Popover */}
-                <div
-                  className="relative"
-                  onMouseEnter={() => setOptimizeHelpOpen(true)}
-                  onMouseLeave={() => setOptimizeHelpOpen(false)}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOptimizeHelpOpen((v) => !v)}
-                    aria-label="Giải thích nút Tối ưu"
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-600 bg-[#0f1624] text-slate-300 transition hover:border-[#eab308] hover:text-[#eab308]"
-                  >
-                    <HelpCircle className="h-4 w-4" />
-                  </button>
-
-                  {optimizeHelpOpen && (
-                    <div className="absolute bottom-full right-0 mb-2 z-50 w-80 rounded-xl border border-[#eab308]/60 bg-[#0a0f18] p-3.5 text-xs text-slate-200 shadow-2xl space-y-2">
-                      <div className="font-bold text-[#eab308]">
-                        Nút &ldquo;Tối ưu&rdquo; làm gì?
-                      </div>
-                      <p className="leading-relaxed text-slate-300">
-                        Tự động tối ưu toàn diện{" "}
-                        <strong className="text-white">
-                          Đường đi + Phép bổ trợ + Trang bị + Phù hiệu + Bảng ngọc
-                        </strong>{" "}
-                        chuẩn meta theo chất tướng (chỉ đổi các ô chưa khóa 🔒).
-                      </p>
-                      <div className="font-bold text-sky-300 pt-1">
-                        Tiêu chí &amp; Gợi ý khắc chế:
-                      </div>
-                      <ol className="list-decimal pl-4 space-y-1 text-[11px] leading-relaxed text-slate-300">
-                        <li>
-                          <strong className="text-white">Trần chỉ số game:</strong>{" "}
-                          Giữ Giảm hồi chiêu ≤ 40% và Tốc đánh ≤ 200% để tránh
-                          lãng phí chỉ số dư thừa.
-                        </li>
-                        <li>
-                          <strong className="text-white">Chuẩn vai trò &amp; Đường đi:</strong>{" "}
-                          Đưa về đường meta nhất (nếu chưa khóa 🔒), bắt buộc
-                          Trừng Trị + đồ Rừng khi Đi Rừng, đồ Phụ trợ khi Trợ Thủ.
-                        </li>
-                        <li>
-                          <strong className="text-white">Huy hiệu 💡 Lý do:</strong>{" "}
-                          Rê chuột hoặc bấm vào các nút <strong className="text-amber-300">💡 Lý do</strong>{" "}
-                          sau khi tối ưu để xem giải thích và phương án đồ/phép
-                          khắc chế theo đội hình địch.
-                        </li>
-                      </ol>
-                    </div>
-                  )}
-                </div>
               </div>
             </div>
           </div>
