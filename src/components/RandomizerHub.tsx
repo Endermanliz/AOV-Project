@@ -164,6 +164,17 @@ export function RandomizerHub({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+
+    // Preload all summoner spell icons into browser cache
+    spellCatalog.forEach((spell) => {
+      const img = new window.Image();
+      img.src = spell.imageUrl;
+      if (spell.fallbackImageUrl) {
+        const fbImg = new window.Image();
+        fbImg.src = spell.fallbackImageUrl;
+      }
+    });
+
     const seed = generateSeedCode();
     const rng = createRng(seed);
     const rolledSolo = buildSingleLoadout({
@@ -1867,8 +1878,11 @@ export function RandomizerHub({
                             >
                               {spObj && (
                                 <img
+                                  key={spObj.slug}
                                   src={spObj.imageUrl}
                                   alt={spObj.name}
+                                  loading="eager"
+                                  decoding="sync"
                                   onError={(e) => {
                                     if (
                                       e.currentTarget.src !==

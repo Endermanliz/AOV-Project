@@ -15,6 +15,6 @@
   - Sau mỗi lần hoàn thành việc sửa code/nhập dữ liệu (hoặc khi t yêu cầu lưu tiến độ), m BẮT BUỘC tự cập nhật lại mục **"5. Trạng thái & Tiến độ hiện tại"** ở cuối file này (ghi đè nội dung cũ thật ngắn gọn trong 3–5 gạch đầu dòng để tiết kiệm token), rồi nhắn báo cho t chạy `npm run typecheck`.
 
 4. **Trạng thái & Tiến độ hiện tại (Tự động cập nhật):**
-  - **Đã hoàn thành:** Khắc phục hiện tượng chớp hình Thane 0.1s bằng state ban đầu `null` kết hợp khung chờ loading skeleton; tối ưu ảnh Phép bổ trợ (`loading="eager"`, `decoding="sync"`, key reset).
+  - **Đã hoàn thành:** Preload toàn bộ 10 icon phép bổ trợ vào browser cache ngay khi mount `RandomizerHub`; bổ sung `loading="eager"`, `decoding="sync"` và key reset lỗi ảnh cho cả icon chính và icon phụ.
   - **Đang làm dở:** Không có.
   - **Việc cần làm tiếp theo:** Chạy `npm run typecheck` để kiểm tra lỗi TypeScript.
