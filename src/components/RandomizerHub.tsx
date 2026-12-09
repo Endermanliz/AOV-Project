@@ -157,12 +157,10 @@ export function RandomizerHub({
   }
 
   const [arcanaMode, setArcanaMode] = useState<ArcanaMode>("cluster");
-  const [currentSeed, setCurrentSeed] = useState<string>("AOV-START1");
+  const [currentSeed, setCurrentSeed] = useState<string>("");
 
   const [players, setPlayers] = useState<PlayerLoadout[]>([]);
-  const [soloPlayer, setSoloPlayer] = useState<PlayerLoadout | null>(() =>
-    rollSoloLoadout("AOV-START1", "chaos")
-  );
+  const [soloPlayer, setSoloPlayer] = useState<PlayerLoadout | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1586,7 +1584,7 @@ export function RandomizerHub({
       </section>
 
       {/* Main 3 Columns (fills remaining 100dvh space cleanly) */}
-      {activePlayer && (
+      {activePlayer ? (
         <section className="lg:flex-1 lg:min-h-0 grid grid-cols-1 gap-3 lg:grid-cols-3">
           {/* COLUMN 1: TRANG BỊ & BỔ TRỢ */}
           <div className="flex flex-col justify-between gap-1.5 rounded-xl border border-[#eab308]/35 bg-[#0f1624] p-2.5 lg:min-h-0">
@@ -1742,8 +1740,11 @@ export function RandomizerHub({
 
               <div className="flex items-center gap-2.5">
                 <img
+                  key={activePlayer.spell.slug}
                   src={activePlayer.spell.imageUrl}
                   alt={activePlayer.spell.name}
+                  loading="eager"
+                  decoding="sync"
                   onError={(e) => {
                     if (e.currentTarget.src !== activePlayer.spell.fallbackImageUrl) {
                       e.currentTarget.src = activePlayer.spell.fallbackImageUrl;
@@ -2182,6 +2183,13 @@ export function RandomizerHub({
             </div>
           </div>
         </section>
+      ) : (
+        <div className="lg:flex-1 lg:min-h-0 flex items-center justify-center rounded-xl border border-slate-800 bg-[#0f1624]/50 p-8 text-slate-400">
+          <div className="flex flex-col items-center gap-2">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#eab308] border-t-transparent"></div>
+            <span className="text-sm font-semibold text-slate-300">Đang khởi tạo ngẫu nhiên...</span>
+          </div>
+        </div>
       )}
 
       {/* Bottom Action Bar */}
